@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openuc2.github.io/optikit-modules/schemas/module.schema.json",
+  "title": "openUC2 Module Descriptor (v0.3)",
+  "description": "Reference-based UC2 cube module descriptor. References may point to other repos or to local files inside the module folder.",
+  "type": "object",
+  "required": ["schema_version", "id", "uuid", "name", "category", "version", "display", "transform", "references", "ports"],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": { "type": "string", "enum": ["0.2", "0.3"] },
+    "id":             { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "uuid":           { "type": "string", "minLength": 16 },
+    "name":           { "type": "string" },
+    "category": {
+      "type": "string",
+      "enum": ["lens","mirror","filter","beamsplitter","detector","light-source","objective","stage","electronics","sample","frame","custom"]
+    },
+    "version":         { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "description_md":  { "type": "string" },
+
+    "display": {
+      "type": "object",
+      "required": ["group", "color", "grid_size"],
+      "properties": {
+        "group":     { "type": "string" },
+        "color":     { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "grid_size": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1 },
+          "minItems": 2, "maxItems": 2
+        },
+        "description": { "type": ["string","null"] },
+        "icon": { "type": ["string","null"] },
+        "renderings": {
+          "type": "object",
+          "properties": {
+            "top":   { "type": ["string","null"] },
+            "front": { "type": ["string","null"] },
+            "side":  { "type": ["string","null"] }
+          }
+        },
+        "model_3d": {
+          "type": ["object","null"],
+          "properties": {
+            "format": { "type": "string", "enum": ["glb","gltf","stl","obj"] },
+            "url":    { "type": ["string","null"] },
+            "ref":    { "$ref": "#/$defs/asset_reference" }
+          }
+        },
+        "csv_overrides": {
+          "type": ["object","null"],
+          "description": "Verbatim overrides for CSV columns emitted by build_csv.py.",
+          "additionalProperties": true
+        }
+      }
+    },
+
+    "part": {
+      "type": "object",
+      "properties": {
+        "vendor":    { "type": ["string","null"] },
+        "sku":       { "type": ["string","null"] },
+        "url":       { "type": ["string","null"] },
+        "price_eur": { "type": ["number","null"] },
+        "odoo": {
+          "type": ["object","null"],
+          "properties": {
+            "instance_url": { "type": ["string","null"] },
+            "product_id":   { "type": ["integer","null"] },
+            "product_url":  { "type": ["string","null"] }
+          }
+        }
+      }
+    },
+
+    "transform": {
+      "type": "object",
+      "description": "Pose of the optical CSYS inside the cube CSYS. Origin = cube center. Optiland uses Z as the optical axis.",
+      "required": ["dx_mm","dy_mm","dz_mm","rx_deg","ry_deg","rz_deg"],
+      "properties": {
+        "dx_mm":  { "type": "number", "default": 0 },
+        "dy_mm":  { "type": "number", "default": 0 },
+        "dz_mm":  { "type": "number", "default": 0 },
+        "rx_deg": { "type": "number", "default": 0 },
+        "ry_deg": { "type": "number", "default": 0 },
+        "rz_deg": { "type": "number", "default": 0 },
+        "rotation_order": { "type": "string", "enum": ["XYZ","ZYX","ZXY"], "default": "XYZ" },
+        "affine_4x4": {
+          "type": ["array","null"],
+          "items": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 },
+          "minItems": 4, "maxItems": 4
+        },
+        "notes_md": { "type": "string" }
+      }
+    },
+
+    "references": {
+      "type": "object",
+      "required": ["cad"],
+      "properties": {
+        "optics":        { "$ref": "#/$defs/asset_reference_or_null" },
+        "cad":           { "$ref": "#/$defs/asset_reference_or_null" },
+        "electronics":   { "$ref": "#/$defs/asset_reference_or_null" },
+        "firmware":      { "$ref": "#/$defs/asset_reference_or_null" },
+        "imswitch":      { "$ref": "#/$defs/asset_reference_or_null" },
+        "documentation": { "$ref": "#/$defs/asset_reference_or_null" }
+      }
+    },
+
+    "ports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id","face","type"],
+        "properties": {
+          "id":   { "type": "string" },
+          "face": { "type": "string", "enum": ["+X","-X","+Y","-Y","+Z","-Z"] },
+          "type": { "type": "string", "enum": ["optical","mechanical","electronic"] },
+          "beam_height_mm": { "type": "number" }
+        }
+      }
+    },
+
+    "variable_parameters": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "default":     { "type": "number" },
+          "min":         { "type": "number" },
+          "max":         { "type": "number" },
+          "step":        { "type": "number" },
+          "unit":        { "type": "string" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+
+    "imswitch_config":  { "type": ["object","null"] },
+    "documentation_md": { "type": "string" }
+  },
+
+  "$defs": {
+    "asset_reference": {
+      "type": "object",
+      "required": ["path"],
+      "properties": {
+        "repo":    { "type": ["string","null"] },
+        "path":    { "type": "string" },
+        "commit":  { "type": ["string","null"] },
+        "branch":  { "type": ["string","null"] },
+        "format":  { "type": "string" },
+        "private": { "type": "boolean", "default": false },
+        "local":   { "type": "boolean", "default": false },
+        "notes_md": { "type": "string" }
+      },
+      "additionalProperties": true,
+      "anyOf": [
+        { "required": ["repo"] },
+        { "properties": { "local": { "const": true } }, "required": ["local"] }
+      ]
+    },
+    "asset_reference_or_null": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/asset_reference" }
+      ]
+    }
+  }
+}

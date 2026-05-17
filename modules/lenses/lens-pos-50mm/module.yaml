@@ -1,0 +1,117 @@
+schema_version: "0.3"
+id: lens-pos-50mm
+uuid: 01HPQ7K8XJ2N3R4S5T6V7W8Y9Z
+name: "Positive Lens, f=50 mm, Ø1\""
+category: lens
+version: 0.2.0
+
+description_md: |
+  Plano-convex singlet lens mounted in a 1×1 UC2 cube.
+
+  - **Focal length:** 50 mm
+  - **Diameter:** 25.4 mm (Ø1")
+  - **Material:** N-BK7
+  - **Coating:** AR-A (350–700 nm)
+
+  Used for collimating point sources and focusing collimated beams.
+  Default placement: lens centered in cube, convex side facing **+X**.
+
+display:
+  group: lenses
+  color: "#7CC142"
+  grid_size: [1, 1]
+  description: "Plano-convex lens, f=50mm, Ø25.4mm, N-BK7"
+  icon: "https://raw.githubusercontent.com/openUC2/openUC2-optikit-modules/main/modules/lenses/lens-pos-50mm/assets/icon.svg"
+  renderings:
+    top:   "https://raw.githubusercontent.com/openUC2/openUC2-optikit-modules/main/modules/lenses/lens-pos-50mm/assets/render-top.png"
+    front: "https://raw.githubusercontent.com/openUC2/openUC2-optikit-modules/main/modules/lenses/lens-pos-50mm/assets/render-front.png"
+    side:  "https://raw.githubusercontent.com/openUC2/openUC2-optikit-modules/main/modules/lenses/lens-pos-50mm/assets/render-side.png"
+  model_3d:
+    format: glb
+    url: null
+    ref:
+      repo: "https://github.com/openUC2/openUC2-CAD-new"
+      path: "workspace/exports/lens-pos-50mm.glb"
+      commit: null
+      format: glb
+      private: true
+
+part:
+  vendor: "Thorlabs"
+  sku: "LA1131-A"
+  url: "https://www.thorlabs.com/thorproduct.cfm?partnumber=LA1131-A"
+  price_eur: 30
+  odoo:
+    instance_url: "https://erp.openuc2.com"
+    product_id: null
+    product_url: null
+
+# Optical CSYS placement inside cube CSYS.
+# Cube origin = geometric center (25, 25, 25 mm from corner).
+# Optiland Z = optical axis. Light propagates along cube +X, so we
+# rotate 90° around Y to map optical Z onto cube X.
+transform:
+  dx_mm: 0.0
+  dy_mm: 0.0
+  dz_mm: 0.0
+  rx_deg: 0.0
+  ry_deg: 90.0
+  rz_deg: 0.0
+  rotation_order: XYZ
+  affine_4x4: null
+  notes_md: |
+    Optical Z (Optiland) → cube +X. Lens vertex at cube center.
+
+references:
+  optics:
+    repo: "https://github.com/haikew/LLM_Optics"
+    path: "optilib/catalog_corebox/AC254-050-A-ML-Zemax-ZMX.json"
+    commit: null
+    format: optiland-json
+    private: false
+    notes_md: |
+      Reuses the existing AC254-050-A-ML achromat JSON from haikew's catalog
+      as a stand-in until we publish a true LA1131-A model.
+
+  cad:
+    repo: "https://github.com/openUC2/openUC2-CAD-new"
+    path: "workspace/ASS/ASS - 2021 - CUBLEND40F50 - V04.iam"
+    commit: null
+    format: inventor-iam
+    private: true
+    notes_md: |
+      Private repo — fetching needs a GitHub token with read access.
+
+  electronics: null
+  firmware: null
+  imswitch: null
+  documentation:
+    local: true
+    path: README.md
+    format: markdown
+
+ports:
+  - { id: in,  face: "+X", type: optical, beam_height_mm: 25.0 }
+  - { id: out, face: "-X", type: optical, beam_height_mm: 25.0 }
+
+variable_parameters:
+  dz_mm:
+    default: 0.0
+    min: -2.0
+    max: 2.0
+    step: 0.1
+    unit: mm
+    description: "Axial shift of lens within cube insert"
+
+imswitch_config: null
+
+documentation_md: |
+  ## Lens (positive), f = 50 mm
+
+  This module hosts a **Thorlabs LA1131-A** plano-convex lens
+  centered in a 1×1 UC2 cube. The convex side faces the **+X**
+  port (light entry).
+
+  ### Adjustment
+  The lens insert allows ±2 mm of axial travel. Adjust by hand
+  or substitute the motorized Z-stage module for fine focusing.

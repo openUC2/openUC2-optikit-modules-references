@@ -1,0 +1,89 @@
+schema_version: "0.2"
+id: mirror-45deg
+uuid: 01HPQ7K9ABCDEFGHJKMNPQRSTV
+name: "45° Fold Mirror"
+category: mirror
+version: 0.2.0
+
+description_md: |
+  Static 45° fold mirror that turns the optical path by 90°.
+
+  Light enters on **+X**, reflects off the mirror, and exits on **+Y**.
+
+display:
+  group: mirrors
+  color: "#4A9B8E"
+  grid_size: [1, 1]
+  description: "Static 45° fold mirror for beam steering"
+  icon: "https://raw.githubusercontent.com/openUC2/openUC2-optikit-modules/main/modules/mirrors/mirror-45deg/assets/icon.svg"
+  renderings:
+    top:   null
+    front: null
+    side:  null
+  model_3d:
+    format: glb
+    url: null
+    ref:
+      repo: "https://github.com/openUC2/openUC2-CAD-new"
+      path: "workspace/exports/mirror-45deg.glb"
+      commit: null
+      format: glb
+      private: true
+
+part:
+  vendor: "openUC2"
+  sku: "internal-mirror-45"
+  url: null
+  price_eur: 50
+  odoo:
+    instance_url: "https://erp.openuc2.com"
+    product_id: null
+    product_url: null
+
+# Mirror surface tilted 45° around the Y axis.
+# Optical Z (incoming) → cube +X, optical Z (outgoing) → cube +Y.
+transform:
+  dx_mm: 0.0
+  dy_mm: 0.0
+  dz_mm: 0.0
+  rx_deg: 0.0
+  ry_deg: 45.0
+  rz_deg: 0.0
+  rotation_order: XYZ
+  affine_4x4: null
+  notes_md: |
+    Single reflective surface tilted 45° around the cube Y axis.
+
+references:
+  optics:
+    repo: "https://github.com/haikew/LLM_Optics"
+    path: "optilib/catalog_corebox/corebox_mirror_45.json"
+    commit: null
+    format: optiland-json
+    private: false
+
+  cad:
+    repo: "https://github.com/openUC2/openUC2-CAD-new"
+    path: "workspace/ASS/ASS - 2020 - CUBMIR45 - V04.iam"
+    commit: null
+    format: inventor-iam
+    private: true
+
+  electronics: null
+  firmware: null
+  imswitch: null
+  documentation: null
+
+ports:
+  - { id: in,  face: "+X", type: optical, beam_height_mm: 25.0 }
+  - { id: out, face: "+Y", type: optical, beam_height_mm: 25.0 }
+
+variable_parameters: {}
+
+imswitch_config: null
+
+documentation_md: |
+  ## 45° Fold Mirror
+
+  Reflects the beam by 90° from the **+X** face to the **+Y** face.
+  Useful for compact L-shaped layouts on the UC2 grid.

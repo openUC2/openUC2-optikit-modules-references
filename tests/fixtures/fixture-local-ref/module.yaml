@@ -1,0 +1,29 @@
+schema_version: "0.3"
+id: fixture-local-ref
+uuid: 01HFIXTURE0000000000000001
+name: "Fixture: local reference"
+category: lens
+version: 0.1.0
+
+display:
+  group: lenses
+  color: "#7CC142"
+  grid_size: [1, 1]
+
+transform:
+  dx_mm: 0.0
+  dy_mm: 0.0
+  dz_mm: 0.0
+  rx_deg: 0.0
+  ry_deg: 0.0
+  rz_deg: 0.0
+
+references:
+  cad:
+    local: true
+    path: README.md
+    format: text
+
+ports:
+  - { id: in,  face: "+X", type: optical }
+  - { id: out, face: "-X", type: optical }

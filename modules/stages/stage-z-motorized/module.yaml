@@ -1,0 +1,173 @@
+schema_version: "0.2"
+id: stage-z-motorized
+uuid: 01HPQ7KAMOTORZSTAGE0123456V
+name: "Motorized Z Stage"
+category: stage
+version: 0.2.0
+
+description_md: |
+  Motorized Z-axis focus stage for UC2 microscopes.
+
+  - Stepper motor driven, 0.3125 µm per microstep
+  - Travel range: 10 mm
+  - ESP32-controlled via the FRAME mainboard
+  - Compatible with ImSwitch `ESP32StageManager`
+
+  Use this in place of a manual focus knob for closed-loop autofocus,
+  z-stacks, and remote sample positioning.
+
+display:
+  group: stages
+  color: "#495057"
+  grid_size: [2, 2]
+  description: "Z-axis focus stage, motorized, 10 mm travel"
+  icon: "https://raw.githubusercontent.com/openUC2/openUC2-optikit-modules/main/modules/stages/stage-z-motorized/assets/icon.svg"
+  renderings:
+    top:   null
+    front: null
+    side:  null
+  model_3d:
+    format: glb
+    url: null
+    ref:
+      repo: "https://github.com/openUC2/openUC2-CAD-new"
+      path: "workspace/exports/stage-z-motorized.glb"
+      commit: null
+      format: glb
+      private: true
+
+part:
+  vendor: "openUC2"
+  sku: "internal-stage-z-motorized"
+  url: null
+  price_eur: 250
+  odoo:
+    instance_url: "https://erp.openuc2.com"
+    product_id: null
+    product_url: null
+
+# Stage origin = cube center. Travel along cube Z (vertical).
+# No rotation — the Z stage is axis-aligned.
+transform:
+  dx_mm: 0.0
+  dy_mm: 0.0
+  dz_mm: 0.0
+  rx_deg: 0.0
+  ry_deg: 0.0
+  rz_deg: 0.0
+  rotation_order: XYZ
+  affine_4x4: null
+  notes_md: |
+    Stage axis is parallel to cube Z. Sample holder mounts on the +Z face.
+
+references:
+  # Mechanical model: this is a stage, no Optiland surfaces.
+  # We could point to a paraxial "phase" element later if needed.
+  optics: null
+
+  cad:
+    repo: "https://github.com/openUC2/openUC2-CAD-new"
+    path: "workspace/ASS/ASS - 3010 - STGZMOT - V04.iam"
+    commit: null
+    format: inventor-iam
+    private: true
+    notes_md: |
+      Verify the exact filename in openUC2-CAD-new before pinning a commit.
+
+  electronics:
+    repo: "https://github.com/openUC2/FRAME-electronics-hardware"
+    path: "stepper-driver/README.md"
+    commit: null
+    format: kicad-project
+    private: false
+    notes_md: |
+      Uses the standard FRAME mainboard stepper output (channel Z).
+
+  firmware:
+    repo: "https://github.com/youseetoo/uc2-esp32"
+    path: "main/src/MotorController/MotorController.cpp"
+    commit: null
+    format: platformio-project
+    private: false
+    notes_md: |
+      Built into the standard youseetoo/uc2-esp32 firmware.
+      Configure via `state/set_motor` JSON command on the WebSocket interface.
+
+  imswitch:
+    repo: "https://github.com/openUC2/ImSwitch"
+    path: "imswitch/imcontrol/controller/controllers/PositionerController.py"
+    commit: null
+    format: python
+    private: false
+
+  documentation:
+    repo: "https://github.com/openUC2/openUC2-optikit-modules"
+    path: "modules/stages/stage-z-motorized/README.md"
+    commit: null
+    format: markdown
+    private: false
+
+ports:
+  - { id: top,    face: "+Z", type: mechanical }
+  - { id: bottom, face: "-Z", type: mechanical }
+  - { id: power,  face: "-Y", type: electronic }
+
+variable_parameters:
+  z_position_um:
+    default: 0.0
+    min: 0.0
+    max: 10000.0
+    step: 0.3125
+    unit: um
+    description: "Absolute Z position from home"
+
+# This snippet is merged into the full ImSwitch hardware config when this
+# module is placed in OptiKit. Keys mirror the existing ESP32StageManager
+# format from the openUC2 ImSwitch fork.
+imswitch_config:
+  positioners:
+    ESP32StageZ:
+      managerName: ESP32StageManager
+      managerProperties:
+        rs232device: ESP32
+        isEnable: true
+        enableauto: false
+        stepsizeZ: 0.3125
+        homeSpeedZ: 10000
+        isDualaxis: false
+        backlashZ: 0
+        homeEndstoppolarityZ: 0
+        homeDirectionZ: 1
+        homeZenabled: 0
+        initialSpeedZ: 15000
+      axes: [Z]
+      isPositiveDirection: true
+      forPositioning: true
+      forScanning: true
+      resetOnClose: true
+      stageOffsets:
+        stageOffsetPositionZ: 0.0
+
+documentation_md: |
+  ## Motorized Z Stage
+
+  ### Hardware
+  - Stepper motor (NEMA 8 or NEMA 11) on a leadscrew
+  - 200 steps/rev × 16 microsteps = 3200 microsteps/rev
+  - At 1 mm pitch this gives **0.3125 µm per microstep**
+  - Optical endstop for homing
+
+  ### Wiring
+  Connect the stepper to the **Z** output of the FRAME mainboard. Optical
+  endstop wires go to the `Z_END` header.
+
+  ### ImSwitch usage
+  ```python
+  positioner = mainController.positioners["ESP32StageZ"]
+  positioner.move(value=100, axis="Z", is_absolute=False)
+  ```
+
+  ### Calibration
+  After assembly, run a homing sequence then verify travel range with a
+  dial indicator. Update `stageOffsetPositionZ` if the home position is
+  not at z = 0.
